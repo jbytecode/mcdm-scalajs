@@ -116,9 +116,8 @@ object HtmlUtils:
                 for (i <- p.criteria.indices)
                     p.weights(i) = values(i).get
                 DomObjects.dialog_messenger.close()
-                val strproblem = HtmlUtils.decmat2html(problem)
+                val strproblem = HtmlUtils.decmat2html(p)
                 DomObjects.div_final_decmat.innerHTML = strproblem
-                DomObjects.dialog_messenger.close()
-                DomObjects.dialog_messenger.showModal()
         
+        DomObjects.dialog_messenger.showModal()
 
