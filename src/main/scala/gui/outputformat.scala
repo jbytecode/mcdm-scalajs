@@ -23,3 +23,21 @@ object HtmlOutputGenerator extends OutputGenerator:
             sb.append("</tr>")
         sb.append("</table>")
         sb.toString()
+
+object MarkdownOutputGenerator extends OutputGenerator:
+    def generateOutput(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String =
+        val sb = new StringBuilder
+        sb.append("| Alternatives |")
+        for (i <- methodnames.indices) 
+            sb.append(s" ${methodnames(i)} |")
+        sb.append("\n")
+        sb.append("|---|")
+        for (i <- methodnames.indices) 
+            sb.append("---|")
+        sb.append("\n")
+        for (i <- problem.alternatives.indices) 
+            sb.append(s"| ${problem.alternatives(i)} |")
+            for (j <- methodnames.indices) 
+                sb.append(s" ${NumberUtilities.roundToNDigits(scores(i)(j))} |")
+            sb.append("\n")
+        sb.toString()
