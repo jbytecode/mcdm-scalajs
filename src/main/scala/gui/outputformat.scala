@@ -42,19 +42,30 @@ object MarkdownOutputGenerator extends OutputGenerator:
             sb.append("\n")
         sb.toString()
 
+
+// do not enter comma after the last item
 object CsvOutputGenerator extends OutputGenerator:
     def generateOutput(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String =
         val sb = new StringBuilder
         sb.append("Alternatives,")
         for (i <- methodnames.indices) 
-            sb.append(s"${methodnames(i)},")
+            if i < methodnames.indices.last then
+                sb.append(s"${methodnames(i)},")
+            else
+                sb.append(s"${methodnames(i)}")
         sb.append("\n")
         for (i <- problem.alternatives.indices) 
             sb.append(s"${problem.alternatives(i)},")
             for (j <- methodnames.indices) 
-                sb.append(s"${NumberUtilities.roundToNDigits(scores(i)(j))},")
+                if j < methodnames.indices.last then
+                    sb.append(s"${NumberUtilities.roundToNDigits(scores(i)(j))},")
+                else
+                    sb.append(s"${NumberUtilities.roundToNDigits(scores(i)(j))}")
             sb.append("\n")
         sb.toString()
+
+
+
 
 object LatexOutputGenerator extends OutputGenerator:
     def generateOutput(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String =
