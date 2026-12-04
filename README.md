@@ -9,7 +9,7 @@ Multiple-criteria decision making tools in Scalajs
 # Features
 
 - Single page application 
-- More than 25 MCDM methods 
+- More than 30 MCDM and weighting methods 
 - Automatic weighting tools as well as custom weighting
 - After loading the page no need for internet connection
 - Works well in mobile devices
