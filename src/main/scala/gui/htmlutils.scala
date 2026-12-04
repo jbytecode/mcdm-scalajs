@@ -10,6 +10,7 @@ import org.expr.mcdm.*
 import org.expr.mcdm.gui.DomObjects
 
 object HtmlUtils:
+
     val document = dom.document 
     val window = dom.window
     
@@ -20,25 +21,9 @@ object HtmlUtils:
             DomObjects.dialog_messenger.close()
         DomObjects.dialog_messenger.showModal()
 
-    def roundToNDigits(x: Double, n: Int = 6): Double = 
-        s"%.${n}f".format(x).toDouble
 
-    def scorematrixtohtml(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String = 
-        val sb = new StringBuilder
-        sb.append("<table>")
-        sb.append("<tr>")
-        sb.append("<th>Alternatives</th>")
-        for (i <- methodnames.indices) 
-            sb.append(s"<th>${methodnames(i)}</th>")
-        sb.append("</tr>")
-        for (i <- problem.alternatives.indices) 
-            sb.append("<tr>")
-            sb.append(s"<td>${problem.alternatives(i)}</td>")
-            for (j <- methodnames.indices) 
-                sb.append(s"<td>${roundToNDigits(scores(i)(j))}</td>")
-            sb.append("</tr>")
-        sb.append("</table>")
-        sb.toString()
+    def generateOutput(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String = 
+        HtmlOutputGenerator.generateOutput(problem, methodnames, scores)
 
     def prepareTable(problem: MCDMProblem): String = 
         val sb = new StringBuilder
@@ -52,12 +37,12 @@ object HtmlUtils:
             sb.append("<tr>")
             sb.append(s"<td>${problem.alternatives(i)}</td>")
             for (j <- problem.criteria.indices) 
-                sb.append(s"<td>${roundToNDigits(problem.data(i)(j))}</td>")
+                sb.append(s"<td>${NumberUtilities.roundToNDigits(problem.data(i)(j))}</td>")
             sb.append("</tr>")
         sb.append("<tr>")
         sb.append("<th>Weights</th>")
         for (i <- problem.criteria.indices) 
-            sb.append(s"<td>${roundToNDigits(problem.weights(i))}</td>")
+            sb.append(s"<td>${NumberUtilities.roundToNDigits(problem.weights(i))}</td>")
         sb.append("</tr>")
         sb.append("<tr>")
         sb.append("<th>Directions</th>")

@@ -8,9 +8,12 @@ import org.scalajs.dom.HTMLTextAreaElement
 import org.scalajs.dom.HTMLDialogElement
 import org.scalajs.dom.HTMLSelectElement
 
+import org.expr.mcdm.gui.HtmlOutputGenerator
 import org.expr.mcdm.gui.HtmlUtils
 import org.expr.mcdm.gui.DomObjects
 import org.expr.mcdm.gui.DomObjects._
+
+
 import org.expr.mcdm.parser.Parser
 import org.expr.mcdm.parser.Parser.empty_mcdm_problem
 import org.expr.mcdm.gui.HtmlUtils.msgbox
@@ -419,10 +422,10 @@ def evaluate(problem: MCDMProblem): Unit =
         scores = Matrix.appendcol(scores, copelandresult.scores)
         ranks = Matrix.appendcol(ranks, copelandresult.ranks)
 
-    val resultstr = HtmlUtils.scorematrixtohtml(problem, methodsnames, scores)
+    val resultstr = HtmlOutputGenerator.generateOutput(problem, methodsnames, scores)
     div_output_scores.innerHTML = resultstr
 
-    val resultstr2 = HtmlUtils.scorematrixtohtml(problem, methodsnames, ranks)
+    val resultstr2 = HtmlOutputGenerator.generateOutput(problem, methodsnames, ranks)
     div_output_ranks.innerHTML = resultstr2
 
 def register_events(): Unit =
