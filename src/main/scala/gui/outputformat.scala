@@ -55,3 +55,32 @@ object CsvOutputGenerator extends OutputGenerator:
                 sb.append(s"${NumberUtilities.roundToNDigits(scores(i)(j))},")
             sb.append("\n")
         sb.toString()
+
+object LatexOutputGenerator extends OutputGenerator:
+    def generateOutput(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String =
+        val sb = new StringBuilder
+        sb.append("\\begin{table}\n")
+        sb.append("\\centering\n")
+        sb.append("\\caption{MCDM Results}\n")
+        sb.append("\\label{tab:mcdm_results}\n")
+        sb.append("\\begin{tabular}{|l|")
+        for (i <- methodnames.indices) 
+            sb.append("c|")
+        sb.append("}\n")
+        sb.append("\\hline\n")
+        sb.append("Alternatives &")
+        for (i <- methodnames.indices) 
+            sb.append(s" ${methodnames(i)} &")
+        sb.setLength(sb.length - 1) // Remove last &
+        sb.append(" \\\\\n")
+        sb.append("\\hline\n")
+        for (i <- problem.alternatives.indices) 
+            sb.append(s"${problem.alternatives(i)} &")
+            for (j <- methodnames.indices) 
+                sb.append(s" ${NumberUtilities.roundToNDigits(scores(i)(j))} &")
+            sb.setLength(sb.length - 1) // Remove last &
+            sb.append(" \\\\\n")
+            sb.append("\\hline\n")
+        sb.append("\\end{tabular}\n")
+        sb.append("\\end{table}")
+        sb.toString()
