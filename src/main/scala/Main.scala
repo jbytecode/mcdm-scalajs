@@ -68,69 +68,69 @@ Generation of the weights.
 def button_generate_weights_events(): Unit =
   button_generate_weights.onclick = (e: dom.MouseEvent) =>
     val methodname = select_weight_method.value.toString() match
-      case "0" => {
+      case "weights_equal" => {
         problem.weights =
           Array.fill(problem.criteria.length)(1.0 / problem.criteria.length)
         "Equal weights"
       }
-      case "1" => {
+      case "weights_entropy" => {
         problem.weights = entropy(
           problem.data,
           Parser.str2directions(problem.directions)
         ).weights
         "Entropy weights"
       }
-      case "2" => {
+      case "weights_critic" => {
         problem.weights = critic(
           problem.data,
           Parser.str2directions(problem.directions)
         ).weights
         "Critic weights"
       }
-      case "3" => {
+      case "weights_sd" => {
         problem.weights =
           sd(problem.data, Parser.str2directions(problem.directions)).weights
         "Standard deviation weights"
       }
-      case "4" => {
+      case "weights_merec" => {
         problem.weights =
           merec(problem.data, Parser.str2directions(problem.directions)).weights
         "Merec weights"
       }
-      case "5" => {
+      case "weights_cilos" => {
         problem.weights =
           cilos(problem.data, Parser.str2directions(problem.directions)).weights
         "Cilos weights"
       }
-      case "6" => {
+      case "weights_idocriw" => {
         problem.weights = idocriw(
           problem.data,
           Parser.str2directions(problem.directions)
         ).weights
         "Idocriw weights"
       }
-      case "7" => {
+      case "weights_lopcow" => {
         problem.weights = lopcow(
           problem.data,
           Parser.str2directions(problem.directions)
         ).weights
         "Lopcow weights"
       }
-      case "8" => {
+      case "weights_gini" => {
         problem.weights =
           gini(problem.data, Parser.str2directions(problem.directions)).weights
         "Gini weights"
       }
-      case "9" => {
+      case "weights_custom" => {
         // Custom weights
-        "9"
+        "Custom weights"
       }
       case _ => {
         HtmlUtils.msgbox("Invalid method name")
         problem.weights =
           Array.fill(problem.criteria.length)(1.0 / problem.criteria.length)
       }
-    if methodname == "9" then 
+    if select_weight_method.value == "weights_custom" then
       HtmlUtils.askforcustomweights(problem)
     else
       val strproblem = HtmlUtils.decmat2html(problem)
