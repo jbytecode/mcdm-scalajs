@@ -2,7 +2,6 @@ package org.expr.mcdm.parser
 
 import org.expr.mcdm.MCDMProblem
 import org.expr.mcdm.Direction
-import org.expr.mcdm.gui.HtmlUtils.msgbox
 
 object Parser:
 
@@ -28,15 +27,12 @@ object Parser:
         commas can be replaced with semicolons.
      */
     /*
-    Shows a message and returns an empty problem when the input is not valid,
-    so that the caller can keep the previous problem.
+    Returns an empty problem when the input is not valid; validateCSV also tells why.
      */
     def parseCSV(input: String, separator: String = ","): MCDMProblem =
         validateCSV(input, separator) match
             case Right(problem) => problem
-            case Left(message) =>
-                msgbox(message)
-                empty_mcdm_problem()
+            case Left(_) => empty_mcdm_problem()
 
     /*
     Pure version of parseCSV: returns either an error message or the problem.

@@ -1,12 +1,14 @@
 package org.expr.mcdm.gui
 
 import org.expr.mcdm.*
-import org.expr.mcdm.gui.DomObjects
 
 trait OutputGenerator:
     def generateOutput(problem: MCDMProblem, methodnames: Array[String], scores: Mat): String
 
 object OutputEscaping:
+    def html(s: String): String =
+        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
     def latex(s: String): String =
         val sb = new StringBuilder
         for c <- s do
@@ -27,11 +29,11 @@ object HtmlOutputGenerator extends OutputGenerator:
         sb.append("<tr>")
         sb.append("<th>Alternatives</th>")
         for (i <- methodnames.indices) 
-            sb.append(s"<th>${methodnames(i)}</th>")
+            sb.append(s"<th>${OutputEscaping.html(methodnames(i))}</th>")
         sb.append("</tr>")
         for (i <- problem.alternatives.indices) 
             sb.append("<tr>")
-            sb.append(s"<td>${problem.alternatives(i)}</td>")
+            sb.append(s"<td>${OutputEscaping.html(problem.alternatives(i))}</td>")
             for (j <- methodnames.indices) 
                 sb.append(s"<td>${NumberUtilities.roundToNDigits(scores(i)(j))}</td>")
             sb.append("</tr>")

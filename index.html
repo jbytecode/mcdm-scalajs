@@ -5,288 +5,123 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Easy Online MCDM</title>
-    <script src="./target/scala-3.10.1/mcdm-fastopt.js" defer></script>
+    <meta name="description" content="Rank alternatives with 26 multiple-criteria decision-making methods in the browser. Nothing to install, and the data stay on your device.">
+    <script>
+        // Set the saved theme before the first paint
+        try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) { }
+    </script>
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="./target/out/sjs1/scala-3.10.1/mcdm/mcdm-fastopt/main.js" defer></script>
 </head>
 
 <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-max" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></symbol>
+        <symbol id="i-min" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></symbol>
+        <symbol id="i-next" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5" /></symbol>
+        <symbol id="i-down" viewBox="0 0 16 16"><path d="m4 6.5 4 4 4-4" /></symbol>
+        <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></symbol>
+        <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></symbol>
+        <symbol id="i-theme" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path class="solid" d="M8 2.5a5.5 5.5 0 0 1 0 11z" /></symbol>
+    </svg>
 
-    <table>
-        <tr>
-            <td width="150" height="100">
-                <img style="border-radius: 20px;" src="logo.jpg" alt="Logo" width="200"  height="100"/>
-            </td>
-			<td>
-				 <h3>Enter your data and go on!</h3>
-			</td>
-        </tr>
-    </table>
-    <hr />
+    <header class="masthead">
+        <h1 class="wordmark">
+            <span class="wordmark-top">Easy Online <span class="hidden">MCDM</span></span>
+            <svg viewBox="59 -18 2945 733" aria-hidden="true"><path d="M59 697V0H288L448 476H420L580 0H809V697H652V184L667 187L510 634H358L201 187L216 184V697ZM1223 715Q1122 715 1045 669Q968 623 925 540Q882 458 882 348Q882 238 925 156Q968 74 1045 28Q1122 -18 1223 -18Q1338 -18 1421 40Q1504 97 1540 198L1392 251Q1372 195 1328 164Q1285 132 1223 132Q1167 132 1126 158Q1084 184 1062 232Q1039 280 1039 348Q1039 416 1062 464Q1084 513 1126 539Q1167 565 1223 565Q1285 565 1328 534Q1372 502 1392 446L1540 499Q1504 599 1421 657Q1338 715 1223 715ZM1604 697V0H1814Q1989 0 2085 92Q2181 184 2181 354Q2181 520 2086 608Q1992 697 1813 697ZM1761 553H1797Q1868 553 1918 537Q1969 521 1996 476Q2023 432 2023 348Q2023 267 1998 222Q1972 178 1924 161Q1877 144 1811 144H1761ZM2254 697V0H2483L2643 476H2615L2775 0H3004V697H2847V184L2862 187L2705 634H2553L2396 187L2411 184V697Z" /></svg>
+        </h1>
+        <p class="purpose">Enter a decision matrix and compare how 26 methods rank it.</p>
+        <button id="theme" class="quiet" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"><svg class="icon" aria-hidden="true"><use href="#i-theme" /></svg></button>
+    </header>
 
+    <main>
+        <div id="sheet" class="sheet">
 
-    <dialog id="dialog_messenger">
-        <div id="dialog_div_content">
-            Message Content
+            <section class="pane pane-data" aria-labelledby="data-title">
+                <div class="pane-bar">
+                    <h2 id="data-title">Decision matrix</h2>
+                    <div class="actions">
+                        <button id="open-text" class="button" type="button">Paste data</button>
+                        <button id="load-example" class="quiet" type="button">Example</button>
+                        <button id="start-empty" class="quiet" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="scroll">
+                    <div class="with-add">
+                        <table id="matrix"></table>
+                        <button id="add-criterion" class="add" type="button" aria-label="Add a criterion" title="Add a criterion"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button>
+                    </div>
+                </div>
+                <button id="add-alternative" class="add" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Add alternative</button>
+                <div class="under">
+                    <p id="weight-sum" hidden></p>
+                    <p id="source">Example: choosing one of four cars, from <a href="https://doi.org/10.23919/FUSION45008.2020.9190347">Dezert et al. (2020)</a>.</p>
+                    <p>The line under a value shows how good it is within its criterion. A range copied from a spreadsheet can be pasted into any cell.</p>
+                </div>
+            </section>
+
+            <section class="pane pane-rank" aria-label="Result">
+                <div class="pane-bar">
+                    <h2 id="rank-title">Ranking</h2>
+                    <div class="actions">
+                        <fieldset class="switch">
+                            <legend>Show</legend>
+                            <label><input type="radio" name="show" id="show-ranks" checked><span>Ranks</span></label>
+                            <label><input type="radio" name="show" id="show-scores"><span>Scores</span></label>
+                        </fieldset>
+                        <details id="copy" class="menu">
+                            <summary class="button">Copy<svg class="icon" aria-hidden="true"><use href="#i-down" /></svg></summary>
+                            <div class="menu-list">
+                                <button type="button" data-copy="table">Table for Word or Excel</button>
+                                <button type="button" data-copy="latex">LaTeX</button>
+                                <button type="button" data-copy="markdown">Markdown</button>
+                                <button type="button" data-copy="csv">CSV</button>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+                <div class="voice">
+                    <p id="headline" role="status"></p>
+                    <p id="order"></p>
+                </div>
+                <div class="scroll" tabindex="0" role="region" aria-labelledby="rank-title">
+                    <table id="ranking"></table>
+                </div>
+                <ul id="notes" class="under"></ul>
+            </section>
         </div>
-        <hr />
-        <button id="dialog_button_ok">OK</button>
+
+        <section class="methods" aria-labelledby="methods-title">
+            <div class="methods-bar">
+                <h2 id="methods-title">Methods</h2>
+                <p id="method-count" role="status"></p>
+                <button id="select-all" class="quiet" type="button">Select all</button>
+                <button id="select-none" class="quiet" type="button">Select none</button>
+            </div>
+            <ul id="method-list"></ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Developed by Mehmet Hakan Satman. <span id="version"></span>.</p>
+        <p>Your data stay in this browser.</p>
+        <p><a href="https://github.com/jbytecode/mcdm-scalajs">Source code</a></p>
+    </footer>
+
+    <dialog id="text-dialog" aria-labelledby="text-title">
+        <h2 id="text-title">Paste your data</h2>
+        <p id="text-help">Criterion names go in the first row and alternative names in the first column. Separate values with tabs, commas or semicolons, and use a dot for decimals.</p>
+        <textarea id="text-area" rows="11" spellcheck="false" wrap="off" aria-labelledby="text-title" aria-describedby="text-help text-error"></textarea>
+        <p id="text-error" role="alert"></p>
+        <div class="dialog-actions">
+            <button id="text-cancel" class="quiet" type="button">Cancel</button>
+            <button id="text-apply" class="button is-main" type="button">Replace matrix</button>
+        </div>
     </dialog>
 
-    <fieldset>
-        <legend>
-            <button class="toggle-button" id="button_showhide_step1">-</button>
-            Step 1 - Generate the decision matrix content
-        </legend>
-        <div id="div_step1">
-            <p>
-                Please enter manually or copy & paste your data.
-                The first row includes criteria names. The first column
-                includes the names of the alternatives. You can separate values using commas or semicolons.
-            </p>
-            <p>The default directions
-                will set to max for all criteria. The default weights will be equal weights. The decimal
-                separator is a dot (.) for numbers.
-            </p>
-
-            <textarea id="textarea_strdecmat" placeholder="Enter and copy & paste the decision matrix content here"
-                rows="6" cols="40">
-  C1 , C2 , C3 , C4 , C5
-A1,0.3, 0.4, 0.5, 0.6, 0.7
-A2,0.2, 0.3, 0.4, 0.5, 0.6
-A3,0.1, 0.2, 0.3, 0.4, 0.5
-</textarea>
-            <label for="select_separator">Select the value separator</label>
-            <select id="select_separator">
-                <option value=",">Comma (,)</option>
-                <option value=";">Semicolon (;)</option>
-            </select>
-            <button id="button_generate_decmat">Generate Decision Matrix</button>
-        </div>
-    </fieldset>
-
-
-    <fieldset>
-        <legend>
-            <button class="toggle-button" id="button_showhide_step2">-</button>
-            Step 2 - Enter directions of optimization for each criterion
-        </legend>
-        <div id="div_step2">
-            <p>
-                Direction of optimization for each criterion. Use comma between directions.
-                Use "max" for maximization and "min" for minimization. Spaces can be used
-                before and after a comma but they are not necessary.
-            </p>
-            <input type="text" id="input_criteria_directions" value="max,max,min,max,min" />
-            <hr />
-            <button id="button_generate_directions">Generate Directions</button>
-        </div>
-    </fieldset>
-
-
-
-    <fieldset>
-        <legend>
-            <button class="toggle-button" id="button_showhide_step3">-</button>
-            Step 3 - Enter weights
-        </legend>
-        <div id="div_step3">
-            <p>
-                Please select a weighting method. If the weights are predefined then select the <b>Custom Weights</b>
-                option.
-                The default method is <b>Equal Weights</b>.
-            </p>
-            <label for="select_weight_method">Select weighting method:</label>
-            <select id="select_weight_method">
-                <option value="weights_equal">Equal weights</option>
-                <option value="weights_entropy">Entropy method</option>
-                <option value="weights_critic">Critic method</option>
-                <option value="weights_sd">Standard deviation method (SD)</option>
-                <option value="weights_merec">Merec method</option>
-                <option value="weights_cilos">Cilos method</option>
-                <option value="weights_idocriw">Idocriw method</option>
-                <option value="weights_lopcow">Lopcow method</option>
-                <option value="weights_gini">Gini coefficient method</option>
-                <option value="weights_custom">Custom weights</option>
-            </select>
-            <button id="button_generate_weights">Generate Weights</button>
-        </div>
-    </fieldset>
-
-
-
-    <fieldset>
-        <legend>
-            <button class="toggle-button" id="button_showhide_step4">-</button>
-            Step 4 - Select MCDM methods
-        </legend>
-
-        <div id="div_step4">
-            <p>
-                Please select the MCDM methods to be applied. If more than one method is selected
-                the results will be listed in the same order as the methods are selected.
-            </p>
-            <table>
-                <tr>
-                    <td>
-                        <label for="check_aras">Aras</label>
-                        <input type="checkbox" id="check_aras" checked></input>
-                    </td>
-                    <td>
-                        <label for="check_aroman">Aroman</label>
-                        <input type="checkbox" id="check_aroman"></input>
-                    </td>
-                    <td>
-                        <label for="check_cocoso">Cocoso</label>
-                        <input type="checkbox" id="check_cocoso"></input>
-                    </td>
-                    <td>
-                        <label for="check_codas">Codas</label>
-                        <input type="checkbox" id="check_codas" checked></input>
-                    </td>
-                    <td>
-                        <label for="check_cradis">Cradis</label>
-                        <input type="checkbox" id="check_cradis"></input>
-                    </td>
-                    <td>
-                        <label for="check_copras">Copras</label>
-                        <input type="checkbox" id="check_copras" checked></input>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <label for="check_edas">Edas</label>
-                        <input type="checkbox" id="check_edas"></input>
-                    </td>
-                    <td>
-                        <label for="check_ervd">Ervd</label>
-                        <input type="checkbox" id="check_ervd"></input>
-                    </td>
-                    <td>
-                        <label for="check_fuca">Fuca</label>
-                        <input type="checkbox" id="check_fuca"></input>
-                    </td>
-                    <td>
-                        <label for="check_lmaw">Lmaw</label>
-                        <input type="checkbox" id="check_lmaw" checked></input>
-                    </td>
-                    <td>
-                        <label for="check_mabac">Mabac</label>
-                        <input type="checkbox" id="check_mabac" checked></input>
-                    </td>
-                    <td>
-                        <label for="check_mairca">Mairca</label>
-                        <input type="checkbox" id="check_mairca"></input>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <label for="check_marcos">Marcos</label>
-                        <input type="checkbox" id="check_marcos"></input>
-                    </td>
-                    <td>
-                        <label for="check_moosra">Moosra</label>
-                        <input type="checkbox" id="check_moosra"></input>
-                    </td>
-                    <td>
-                        <label for="check_ocra">Ocra</label>
-                        <input type="checkbox" id="check_ocra"></input>
-                    </td>
-                    <td>
-                        <label for="check_piv">Piv</label>
-                        <input type="checkbox" id="check_piv"></input>
-                    </td>
-                    <td>
-                        <label for="check_psi">Psi</label>
-                        <input type="checkbox" id="check_psi"></input>
-                    </td>
-                    <td>
-                        <label for="check_ram">Ram</label>
-                        <input type="checkbox" id="check_ram"></input>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <label for="check_rov">Rov</label>
-                        <input type="checkbox" id="check_rov"></input>
-                    </td>
-                    <td>
-                        <label for="check_rim">Rim</label>
-                        <input type="checkbox" id="check_rim"></input>
-                    </td>
-                    <td>
-                        <label for="check_saw">Saw</label>
-                        <input type="checkbox" id="check_saw"></input>
-                    </td>
-                    <td>
-                        <label for="check_spotis">Spotis</label>
-                        <input type="checkbox" id="check_spotis"></input>
-                    </td>
-                    <td>
-                        <label for="check_topsis">Topsis</label>
-                        <input type="checkbox" id="check_topsis"></input>
-                    </td>
-                    <td>
-                        <label for="check_waspas">Waspas</label>
-                        <input type="checkbox" id="check_waspas"></input>
-                    </td>
-                </tr>
-                <tr>
-                     <td>
-                        <label for="check_wpm">Wpm</label>
-                        <input type="checkbox" id="check_wpm"></input>
-                    </td>
-                    <td>
-                        <label for="check_nds">Nds</label>
-                        <input type="checkbox" id="check_nds"></input>
-                    </td>
-                    <td>
-                        <label for="check_copeland">Copeland</label>
-                        <input type="checkbox" id="check_copeland"></input>
-                    </td>
-            </table>
-
-
-            <button id="button_evaluate">Generate output</button>
-        </div>
-    </fieldset>
-
-    <fieldset>
-        <legend>
-            <button class="toggle-button" id="button_showhide_finaldecmat">-</button>
-            The final decision matrix
-        </legend>
-        <div id="div_final_decmat">
-            The decision matrix is empty. Please
-            <ol>
-                <li>Generate the content in Step 1</li>
-                <li>Generate the directions in Step 2</li>
-                <li>Generate the weights in Step 3</li>
-                <li>Select the methods to apply in Step 4</li>
-            </ol>
-        </div>
-    </fieldset>
-
-    <fieldset>
-        <legend>MCDM Methods' Output</legend>
-        <fieldset>
-            <legend>Scores</legend>
-            <div id="div_output_scores">
-
-            </div>
-        </fieldset>
-
-        <fieldset>
-            <legend>Ranks</legend>
-            <div id="div_output_ranks">
-            </div>
-        </fieldset>
-    </fieldset>
-
-    <footer style="text-align: center; margin-top: 20px;">
-        <p id="pFullInfo">...</p>
-    </footer>
+    <div id="toast" role="status"></div>
 </body>
-
 
 </html>
