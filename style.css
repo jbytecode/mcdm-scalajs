@@ -255,7 +255,7 @@ textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--e
 }
 
 /* Narrow screens: the ranking moves under the matrix and repeats the names */
-@media (max-width: 1180px) {
+@media (max-width: 1230px) {
     .sheet { grid-template-columns: minmax(0, 1fr); }
     .pane-rank { border-inline-start: 0; border-top: 3px solid var(--edge); }
     .voice { height: auto; padding-block: 2px 16px; }
@@ -271,7 +271,9 @@ textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--e
     .masthead, footer { padding-inline: 16px; }
     main { padding-inline: 0; }
     .methods { padding-inline: 16px; }
-    .pane-bar { padding-inline: 16px 10px; }
+    .pane-bar { flex-wrap: wrap; gap: 0 8px; padding: 10px 8px 10px 16px; }
+    .actions .button { padding-inline: 10px; }
+    .actions .quiet { padding-inline: 6px; }
     .actions { gap: 2px; }
     #matrix tr > th:first-child { width: 152px; min-width: 152px; }
     #matrix td, #matrix thead th + th { min-width: 86px; }
