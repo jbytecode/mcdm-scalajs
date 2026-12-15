@@ -255,7 +255,7 @@ textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--e
 }
 
 /* Narrow screens: the ranking moves under the matrix and repeats the names */
-@media (max-width: 1020px) {
+@media (max-width: 1180px) {
     .sheet { grid-template-columns: minmax(0, 1fr); }
     .pane-rank { border-inline-start: 0; border-top: 3px solid var(--edge); }
     .voice { height: auto; padding-block: 2px 16px; }
