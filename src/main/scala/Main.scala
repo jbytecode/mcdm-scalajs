@@ -67,6 +67,7 @@ Generation of the weights.
  */
 def button_generate_weights_events(): Unit =
   button_generate_weights.onclick = (e: dom.MouseEvent) =>
+    val oldweights = problem.weights
     val methodname = select_weight_method.value.toString() match
       case "weights_equal" => {
         problem.weights =
@@ -130,7 +131,11 @@ def button_generate_weights_events(): Unit =
         problem.weights =
           Array.fill(problem.criteria.length)(1.0 / problem.criteria.length)
       }
-    if select_weight_method.value == "weights_custom" then
+    if problem.weights.exists(w => w.isNaN || w.isInfinite) then
+      // Keep the previous weights; the method gave no finite weights for these data
+      problem.weights = oldweights
+      HtmlUtils.msgbox(s"<b>$methodname</b> could not be computed for these data (not finite numbers). The weights were not changed.")
+    else if select_weight_method.value == "weights_custom" then
       HtmlUtils.askforcustomweights(problem)
     else
       val strproblem = HtmlUtils.decmat2html(problem)
