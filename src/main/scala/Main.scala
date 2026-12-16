@@ -67,6 +67,7 @@ Generation of the weights.
  */
 def button_generate_weights_events(): Unit =
   button_generate_weights.onclick = (e: dom.MouseEvent) =>
+    val oldweights = problem.weights
     val methodname = select_weight_method.value.toString() match
       case "weights_equal" => {
         problem.weights =
@@ -130,7 +131,11 @@ def button_generate_weights_events(): Unit =
         problem.weights =
           Array.fill(problem.criteria.length)(1.0 / problem.criteria.length)
       }
-    if select_weight_method.value == "weights_custom" then
+    if problem.weights.exists(w => w.isNaN || w.isInfinite) then
+      // Keep the previous weights; the method gave no finite weights for these data
+      problem.weights = oldweights
+      HtmlUtils.msgbox(s"<b>$methodname</b> could not be computed for these data (not finite numbers). The weights were not changed.")
+    else if select_weight_method.value == "weights_custom" then
       HtmlUtils.askforcustomweights(problem)
     else
       val strproblem = HtmlUtils.decmat2html(problem)
@@ -173,6 +178,8 @@ def evaluate(problem: MCDMProblem): Unit =
     var methodsnames = Array.empty[String]
     var scores = Matrix.zeros(0, problem.alternatives.length)
     var ranks = Matrix.zeros(0, problem.alternatives.length)
+    var failed = Array.empty[String]
+    var messages = Array.empty[String]
     if check_aras.checked then
       val arasresult = aras(
         problem.data,
@@ -183,14 +190,18 @@ def evaluate(problem: MCDMProblem): Unit =
       scores = Matrix.appendcol(scores, arasresult.scores)
       ranks = Matrix.appendcol(ranks, arasresult.ranks)
     if check_aroman.checked then
-      val aromanresult = aroman(
-        problem.data,
-        problem.weights,
-        Parser.str2directions(problem.directions)
-      )
-      methodsnames = methodsnames.appended("Aroman")
-      scores = Matrix.appendcol(scores, aromanresult.scores)
-      ranks = Matrix.appendcol(ranks, aromanresult.ranks)
+      try
+        val aromanresult = aroman(
+          problem.data,
+          problem.weights,
+          Parser.str2directions(problem.directions)
+        )
+        methodsnames = methodsnames.appended("Aroman")
+        scores = Matrix.appendcol(scores, aromanresult.scores)
+        ranks = Matrix.appendcol(ranks, aromanresult.ranks)
+      catch
+        // Aroman stops for some data (e.g. a criterion with identical values)
+        case _: Exception => failed = failed.appended("Aroman")
     if check_cocoso.checked then
       val cocosoresult = cocoso(
         problem.data,
@@ -296,16 +307,15 @@ def evaluate(problem: MCDMProblem): Unit =
         problem.weights,
         Parser.str2directions(problem.directions)
       )
-      val moosraresult = moosraresultLeftRight match
+      moosraresultLeftRight match
         case Left(value) => {
-          msgbox("Error in Moosra: " + value)
-          emptyMoosraResult(problem.data)
+          messages = messages.appended("Error in Moosra: " + value)
         }
-        case Right(value) => value
-
-      methodsnames = methodsnames.appended("Moosra")
-      scores = Matrix.appendcol(scores, moosraresult.scores)
-      ranks = Matrix.appendcol(ranks, moosraresult.ranks)
+        case Right(moosraresult) => {
+          methodsnames = methodsnames.appended("Moosra")
+          scores = Matrix.appendcol(scores, moosraresult.scores)
+          ranks = Matrix.appendcol(ranks, moosraresult.ranks)
+        }
     if check_ocra.checked then
       val ocrarresult = ocra(
         problem.data,
@@ -413,9 +423,19 @@ def evaluate(problem: MCDMProblem): Unit =
       methodsnames = methodsnames.appended("Nds")
       scores = Matrix.appendcol(scores, ndsresult.scores)
       ranks = Matrix.appendcol(ranks, ranksfromscores(ndsresult.scores))
+    // Leave out the methods whose scores are not all finite numbers
+    val finite = methodsnames.indices.filter(j => scores.forall(row => !row(j).isNaN && !row(j).isInfinite))
+    failed = failed ++ methodsnames.indices.filterNot(finite.contains).map(methodsnames(_))
+    methodsnames = finite.map(methodsnames(_)).toArray
+    scores = scores.map(row => finite.map(row(_)).toArray)
+    ranks = ranks.map(row => finite.map(row(_)).toArray)
+    if failed.nonEmpty then
+      messages = messages.appended(
+        "No finite result for these data, left out of the tables and of Copeland: <b>" + failed.mkString(", ") + "</b>"
+      )
     if check_copeland.checked then
-      if scores.length == 0 then
-        HtmlUtils.msgbox("At least one method should be selected for perform Copeland.")
+      if methodsnames.isEmpty then
+        messages = messages.appended("At least one method should be selected for perform Copeland.")
       else
         val copelandresult = copeland(ranks)
         methodsnames = methodsnames.appended("Copeland")
@@ -427,6 +447,9 @@ def evaluate(problem: MCDMProblem): Unit =
 
     val resultstr2 = HtmlOutputGenerator.generateOutput(problem, methodsnames, ranks)
     div_output_ranks.innerHTML = resultstr2
+
+    if messages.nonEmpty then
+      HtmlUtils.msgbox(messages.mkString("<br><br>"))
 
 def register_events(): Unit =
   button_generate_decmat_events()

@@ -73,7 +73,7 @@ object HtmlUtils:
                 prepareTable(problem)
 
     def askforcustomweights(p:MCDMProblem): Unit = 
-        DomObjects.dialog_div_content.innerHTML = "<p>Enter custom weights for the criteria:</p>"
+        DomObjects.dialog_div_content.innerHTML = "<p id='customweightinfo'>Enter custom weights for the criteria:</p>"
         for (i <- p.criteria.indices) 
             DomObjects.dialog_div_content.innerHTML += s"<p>${p.criteria(i)}: <input type='text' id='customweight${i}' value='${p.weights(i)}'></p>"
         
@@ -98,11 +98,16 @@ object HtmlUtils:
                 // Keep the dialog open and mark the invalid entries
                 inputs.zip(values).foreach((input, v) => if v.isEmpty then input.style.backgroundColor = "red")
             else
-                for (i <- p.criteria.indices)
-                    p.weights(i) = values(i).get
-                DomObjects.dialog_messenger.close()
-                val strproblem = HtmlUtils.decmat2html(p)
-                DomObjects.div_final_decmat.innerHTML = strproblem
+                val total = values.map(_.get).sum
+                if total <= 0.0 || total.isInfinite then
+                    // Keep the dialog open; the weights are divided by their sum
+                    document.getElementById("customweightinfo").innerHTML = "The weights must have a positive, finite sum (they are divided by their sum):"
+                else
+                    for (i <- p.criteria.indices)
+                        p.weights(i) = values(i).get / total
+                    DomObjects.dialog_messenger.close()
+                    val strproblem = HtmlUtils.decmat2html(p)
+                    DomObjects.div_final_decmat.innerHTML = strproblem
         
         DomObjects.dialog_messenger.showModal()
 
