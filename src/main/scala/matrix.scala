@@ -198,6 +198,12 @@ object Matrix:
       a(i)(j)
     }
 
-
-
-
+  // Replaces the columns with equal values by zeros. A constant column can be normalized
+  // to NaN values, or have a nonzero standard deviation because of rounding.
+  def zeroConstantColumns(a: Mat): Mat =
+    a.transpose
+      .map(col =>
+        if col.forall(x => x == col.head || (x.isNaN && col.head.isNaN)) then zeros(col.length)
+        else col
+      )
+      .transpose

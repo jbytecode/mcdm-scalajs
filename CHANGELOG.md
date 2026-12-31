@@ -11,3 +11,7 @@
   - `TargetRangeNormalization`. The ideal value is the maximum or the minimum of the criterion; target values are not supported
   - `GroupedDivideByMaxMinNormalization`
 - Add tests for the new normalization methods. The expected values are generated with JMcDM
+- Add the weighting methods MAXC, MPSI, LODECI, Angular, SPC, CRISUS, LOGSTA, WENSLO, Centroidous, IQRBOW, and ITARA
+- Add the ranking methods MOORA (reference and ratio), VIKOR, RAWEC, and SYAI
+- Add Borda for combining the ranks of the methods. Tied alternatives share a rank, as in Copeland
+- The new methods are not available in the user interface yet

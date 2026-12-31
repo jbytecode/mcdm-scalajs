@@ -540,4 +540,10 @@ class TestMatrix extends munit.FunSuite {
 
     A.assert(Matrix.elementwise_equal(Amat, b, 1e-6))
   }
+
+  test("Zero constant columns") {
+    val mat = Array(Array(0.1, 1.0, Double.NaN), Array(0.1, 2.0, Double.NaN))
+    val result = Matrix.zeroConstantColumns(mat)
+    assert(Matrix.elementwise_equal(result, Array(Array(0.0, 1.0, 0.0), Array(0.0, 2.0, 0.0)), 1e-12))
+  }
 }
