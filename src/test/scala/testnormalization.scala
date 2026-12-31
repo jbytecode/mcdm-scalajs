@@ -297,4 +297,21 @@ class TestNormalizations extends munit.FunSuite {
       assertMatrix(jmcdmMat, original, 1e-15)
   }
 
+  test("StandardizationNormalization") {
+    val mat = Array(Array(1.0, 5.0), Array(2.0, 5.0), Array(3.0, 5.0))
+    val result = StandardizationNormalization(mat, Array.emptyDoubleArray, Array(Maximize, Minimize))
+    val z = math.sqrt(1.5)
+    assertMatrix(result, Array(Array(-z, 0.0), Array(0.0, 0.0), Array(z, 0.0)))
+  }
+
+  test("SatisficingNormalization") {
+    val mat = Array(Array(3.0, 3.0, 2.0, 0.0), Array(4.0, 8.0, 8.0, 0.0))
+    val directions = Array(Maximize, Maximize, Minimize, Maximize)
+    val levels = Array(None, Some(4.0), Some(4.0), None)
+    val result = SatisficingNormalization(levels)(mat, Array.emptyDoubleArray, directions)
+    // The third criterion is replaced by 1 and 2 before the vector norm normalization
+    assertMatrix(result, Array(
+      Array(0.6, 0.75, 1.0 / math.sqrt(5.0), 0.0),
+      Array(0.8, 1.0, 2.0 / math.sqrt(5.0), 0.0)))
+  }
 }
