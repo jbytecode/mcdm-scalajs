@@ -153,3 +153,161 @@ object Normalization:
         mat(i)(j) / columnmaxs(j)
     )
 
+
+  /*
+  Vector norm normalization that considers the directions of the criteria:
+  x / norm(x) for the maximized and 1 - x / norm(x) for the minimized criteria.
+   */
+  def ComplementVectorNormNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    val (n, m) = Matrix.size(decmat)
+
+    val normalized = VectorNormNormalization(decmat, weights, directions)
+
+    Array.tabulate(n, m)((i, j) =>
+      directions(j) match
+        case Direction.Maximize => normalized(i)(j)
+        case Direction.Minimize => 1.0 - normalized(i)(j)
+    )
+
+
+
+  /*
+  p = log(x) / sum(log(x)) for the maximized and (1 - p) / (n - 1) for the minimized
+  criteria, where n is the number of alternatives. All values must be positive.
+   */
+  def LogarithmicNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    require(decmat.forall(_.forall(_ > 0.0)), "the values of the decision matrix must be positive")
+
+    val (n, m) = Matrix.size(decmat)
+
+    val logs = decmat.map(_.map(math.log))
+
+    val columnsums = Matrix.colsums(logs)
+
+    Array.tabulate(n, m)((i, j) =>
+      val p = logs(i)(j) / columnsums(j)
+      directions(j) match
+        case Direction.Maximize => p
+        case Direction.Minimize => (1.0 - p) / (n - 1.0)
+    )
+
+
+
+  /*
+  Max-min range normalization with the directions reversed: the best value of
+  a criterion is 0 and the worst value is 1.
+   */
+  def InverseMaxMinRangeNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    MaxMinRangeNormalization(decmat, weights, Matrix.inversedirections(directions))
+
+
+
+  /*
+  Divides each column by its maximum regardless of the direction of the criterion.
+   */
+  def DivideByColumnMaxNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    val (n, m) = Matrix.size(decmat)
+
+    val columnmaxs = Matrix.colmaxs(decmat)
+
+    Array.tabulate(n, m)((i, j) => decmat(i)(j) / columnmaxs(j))
+
+
+
+  /*
+  x / max for the maximized and 1 - (x - min) / max for the minimized criteria,
+  so the best value is always 1.
+   */
+  def ReverseDivideByColumnMaxNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    val (n, m) = Matrix.size(decmat)
+
+    val columnmins = Matrix.colmins(decmat)
+
+    val columnmaxs = Matrix.colmaxs(decmat)
+
+    Array.tabulate(n, m)((i, j) =>
+      directions(j) match
+        case Direction.Maximize => decmat(i)(j) / columnmaxs(j)
+        case Direction.Minimize => 1.0 - (decmat(i)(j) - columnmins(j)) / columnmaxs(j)
+    )
+
+
+
+  /*
+  0.01 + 0.99 * (1 - |x - ideal| / range), where the ideal value is the maximum or
+  the minimum of the column. The values of a constant column are 1.
+  JMcDM also accepts a target value as the ideal; Direction has no such case.
+   */
+  def TargetRangeNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    val (n, m) = Matrix.size(decmat)
+
+    val columnmins = Matrix.colmins(decmat)
+
+    val columnmaxs = Matrix.colmaxs(decmat)
+
+    val ideals = Matrix.colminmax(decmat, directions)
+
+    Array.tabulate(n, m)((i, j) =>
+      val range = columnmaxs(j) - columnmins(j)
+      if range == 0.0 then 1.0
+      else 0.01 + 0.99 * (1.0 - math.abs(decmat(i)(j) - ideals(j)) / range)
+    )
+
+
+
+  /*
+  x / max for the maximized and min / x for the minimized criteria, where max is the
+  maximum of all maximized columns and min is the minimum of all minimized columns.
+   */
+  def GroupedDivideByMaxMinNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    val (n, m) = Matrix.size(decmat)
+
+    // An empty group is never read below, so its initial value does not matter
+    val groupmax = Matrix.colmaxs(decmat).zip(directions)
+      .collect { case (x, Direction.Maximize) => x }
+      .foldLeft(Double.NegativeInfinity)(math.max)
+
+    val groupmin = Matrix.colmins(decmat).zip(directions)
+      .collect { case (x, Direction.Minimize) => x }
+      .foldLeft(Double.PositiveInfinity)(math.min)
+
+    Array.tabulate(n, m)((i, j) =>
+      directions(j) match
+        case Direction.Maximize => decmat(i)(j) / groupmax
+        case Direction.Minimize => groupmin / decmat(i)(j)
+    )
