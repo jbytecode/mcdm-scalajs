@@ -49,4 +49,16 @@ object Statistics:
       case n if n % 2 == 0 => (sorted(n / 2 - 1) + sorted(n / 2)) / 2.0
       case _ => sorted(L / 2)
 
+  // Quantile with linear interpolation between the sorted values
+  def quantile(x: Vec, p: Double): Double =
+    val sorted = x.sorted
+    val position = (sorted.length - 1) * p
+    val k = math.floor(position).toInt
+    if k == sorted.length - 1 then sorted(k)
+    else sorted(k) + (position - k) * (sorted(k + 1) - sorted(k))
 
+  // Divides the scores of the criteria by their sum. The weights are equal if the sum is zero.
+  def scoresToWeights(scores: Vec): Vec =
+    val total = scores.sum
+    if total == 0.0 then Array.fill(scores.length)(1.0 / scores.length)
+    else scores.map(_ / total)

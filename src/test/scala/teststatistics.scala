@@ -82,4 +82,14 @@ class TestStatistics extends munit.FunSuite {
     A.assertEqualsDouble(median2, expected2, 1e-6)
   }
 
+  test("Quantile") {
+    val x = Array(4.0, 1.0, 3.0, 2.0)
+    val result = Array(0.0, 0.25, 0.5, 0.75, 1.0).map(Statistics.quantile(x, _))
+    assert(Matrix.elementwise_equal(result, Array(1.0, 1.75, 2.5, 3.25, 4.0), 1e-12))
+  }
+
+  test("Scores to weights") {
+    assert(Matrix.elementwise_equal(Statistics.scoresToWeights(Array(1.0, 3.0)), Array(0.25, 0.75), 1e-12))
+    assert(Matrix.elementwise_equal(Statistics.scoresToWeights(Array(0.0, 0.0)), Array(0.5, 0.5), 1e-12))
+  }
 }
