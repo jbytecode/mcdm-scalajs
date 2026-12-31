@@ -2,6 +2,9 @@ import munit.Assertions as A
 
 import scala.math as math
 import org.expr.mcdm.Matrix
+import org.expr.mcdm.Mat
+import org.expr.mcdm.NormalizationFunction
+import org.expr.mcdm.topsis
 import org.expr.mcdm.Direction._
 import org.expr.mcdm.Normalization._
 import org.expr.mcdm.Normalization
@@ -174,5 +177,124 @@ class TestNormalizations extends munit.FunSuite {
     A.assert(Matrix.elementwise_equal(result, expected_result, 1e-5),
       "Wrong normalization in Inverse Divide By Column Max Min Normalization")
   }
-  
+
+  // The expected values of the tests below are generated with JMcDM 0.9.0
+  val jmcdmMat = Array(
+    Array(2.0, 30.0, 5.0, 8.0),
+    Array(4.0, 10.0, 7.0, 2.0),
+    Array(3.0, 20.0, 6.0, 4.0)
+  )
+
+  val jmcdmDirections = Array(Maximize, Minimize, Maximize, Minimize)
+
+  def assertMatrix(result: Mat, expected: Mat, eps: Double = 1e-9)(implicit loc: munit.Location): Unit =
+    assertEquals(Matrix.size(result), Matrix.size(expected))
+    A.assert(Matrix.elementwise_equal(result, expected, eps),
+      s"Expected:\n${Matrix.prettyPrint(expected)}\nObtained:\n${Matrix.prettyPrint(result)}")
+
+  test("ComplementVectorNormNormalization matches JMcDM") {
+    val expected = Array(
+      Array(0.3713906764, 0.1982162743, 0.4767312946, 0.1271284391),
+      Array(0.7427813527, 0.7327387581, 0.6674238125, 0.7817821098),
+      Array(0.5570860145, 0.4654775162, 0.5720775535, 0.5635642195)
+    )
+    assertMatrix(ComplementVectorNormNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("LogarithmicNormalization matches JMcDM") {
+    val expected = Array(
+      Array(0.218104292, 0.3045179829, 0.3009922473, 0.25),
+      Array(0.436208584, 0.367660142, 0.363918275, 0.4166666667),
+      Array(0.345687124, 0.3278218751, 0.3350894776, 0.3333333333)
+    )
+    assertMatrix(LogarithmicNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("InverseMaxMinRangeNormalization matches JMcDM") {
+    val expected = Array(
+      Array(1.0, 1.0, 1.0, 1.0),
+      Array(0.0, 0.0, 0.0, 0.0),
+      Array(0.5, 0.5, 0.5, 0.3333333333)
+    )
+    assertMatrix(InverseMaxMinRangeNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("DivideByColumnMaxNormalization matches JMcDM") {
+    val expected = Array(
+      Array(0.5, 1.0, 0.7142857143, 1.0),
+      Array(1.0, 0.3333333333, 1.0, 0.25),
+      Array(0.75, 0.6666666667, 0.8571428571, 0.5)
+    )
+    assertMatrix(DivideByColumnMaxNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("ReverseDivideByColumnMaxNormalization matches JMcDM") {
+    val expected = Array(
+      Array(0.5, 0.3333333333, 0.7142857143, 0.25),
+      Array(1.0, 1.0, 1.0, 1.0),
+      Array(0.75, 0.6666666667, 0.8571428571, 0.75)
+    )
+    assertMatrix(ReverseDivideByColumnMaxNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("TargetRangeNormalization matches JMcDM") {
+    val expected = Array(
+      Array(0.01, 0.01, 0.01, 0.01),
+      Array(1.0, 1.0, 1.0, 1.0),
+      Array(0.505, 0.505, 0.505, 0.67)
+    )
+    assertMatrix(TargetRangeNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("GroupedDivideByMaxMinNormalization matches JMcDM") {
+    val expected = Array(
+      Array(0.2857142857, 0.0666666667, 0.7142857143, 0.25),
+      Array(0.5714285714, 0.2, 1.0, 1.0),
+      Array(0.4285714286, 0.1, 0.8571428571, 0.5)
+    )
+    assertMatrix(GroupedDivideByMaxMinNormalization(jmcdmMat, Array.emptyDoubleArray, jmcdmDirections), expected)
+  }
+
+  test("LogarithmicNormalization rejects values that are not positive") {
+    val directions = Array(Maximize, Minimize)
+    for bad <- Array(0.0, -1.0, Double.NaN) do
+      intercept[IllegalArgumentException] {
+        LogarithmicNormalization(Array(Array(1.0, 2.0), Array(bad, 3.0)), Array.emptyDoubleArray, directions)
+      }
+  }
+
+  test("TargetRangeNormalization gives 1 for a constant column") {
+    val mat = Array(Array(5.0, 1.0), Array(5.0, 3.0))
+    val result = TargetRangeNormalization(mat, Array.emptyDoubleArray, Array(Maximize, Minimize))
+    assertMatrix(result, Array(Array(1.0, 1.0), Array(1.0, 0.01)))
+  }
+
+  test("GroupedDivideByMaxMinNormalization with a single direction") {
+    val mat = Array(Array(1.0, 2.0), Array(4.0, 8.0))
+    assertMatrix(
+      GroupedDivideByMaxMinNormalization(mat, Array.emptyDoubleArray, Array(Maximize, Maximize)),
+      Array(Array(0.125, 0.25), Array(0.5, 1.0)))
+    assertMatrix(
+      GroupedDivideByMaxMinNormalization(mat, Array.emptyDoubleArray, Array(Minimize, Minimize)),
+      Array(Array(1.0, 0.5), Array(0.25, 0.125)))
+  }
+
+  test("New normalizations do not change the decision matrix and can be given to a method") {
+    val normalizations: Array[NormalizationFunction] = Array(
+      ComplementVectorNormNormalization,
+      LogarithmicNormalization,
+      InverseMaxMinRangeNormalization,
+      DivideByColumnMaxNormalization,
+      ReverseDivideByColumnMaxNormalization,
+      TargetRangeNormalization,
+      GroupedDivideByMaxMinNormalization
+    )
+    val original = jmcdmMat.map(_.clone)
+    val weights = Array(0.25, 0.25, 0.25, 0.25)
+    for normalization <- normalizations do
+      val result = topsis(jmcdmMat, weights, jmcdmDirections, normalization)
+      A.assert(result.scores.forall(s => !s.isNaN && !s.isInfinite))
+      assertMatrix(jmcdmMat, original, 1e-15)
+  }
+
 }
