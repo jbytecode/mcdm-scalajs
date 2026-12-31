@@ -92,4 +92,19 @@ class TestStatistics extends munit.FunSuite {
     assert(Matrix.elementwise_equal(Statistics.scoresToWeights(Array(1.0, 3.0)), Array(0.25, 0.75), 1e-12))
     assert(Matrix.elementwise_equal(Statistics.scoresToWeights(Array(0.0, 0.0)), Array(0.5, 0.5), 1e-12))
   }
+
+  test("Scores to weights with deviations") {
+    val result = Statistics.scoresToWeights(Array(0.0, 0.0, 0.0), Array(0.5, 0.0, 0.2))
+    assert(Matrix.elementwise_equal(result, Array(0.5, 0.0, 0.5), 1e-12))
+  }
+
+  test("Correlation is zero if one of the vectors is constant") {
+    assertEquals(Statistics.correlationZeroIfConstant(Array(1.0, 1.0, 1.0), Array(1.0, 2.0, 3.0)), 0.0)
+    assertEqualsDouble(Statistics.correlationZeroIfConstant(Array(1.0, 2.0, 3.0), Array(6.0, 4.0, 2.0)), -1.0, 1e-12)
+  }
+
+  test("Average ranks") {
+    val result = Statistics.averageRanks(Array(3.0, 3.0, 1.0, 5.0))
+    assert(Matrix.elementwise_equal(result, Array(2.5, 2.5, 1.0, 4.0), 1e-12))
+  }
 }

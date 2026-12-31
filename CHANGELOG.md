@@ -14,4 +14,7 @@
 - Add the weighting methods MAXC, MPSI, LODECI, Angular, SPC, CRISUS, LOGSTA, WENSLO, Centroidous, IQRBOW, and ITARA
 - Add the ranking methods MOORA (reference and ratio), VIKOR, RAWEC, and SYAI
 - Add Borda for combining the ranks of the methods. Tied alternatives share a rank, as in Copeland
+- Add the weighting methods GMD-CRITIC, CRITIC-M, SCIV-Weight, D-CRITIC, and CCSD
+- Add the ranking methods RAPS, MCRAT, RAMS, RATMI, WEDBA, Grey relational analysis, WISP, EATWIOS, PROBID, sPROBID, MULTIMOORA, COBRA, TODIM, and ORESTE. TODIM differs from JMcDM 0.9.0 for the minimized criteria, whose order is reversed there
+- Add `StandardizationNormalization` and `SatisficingNormalization`, which are used by WEDBA and EATWIOS
 - The new methods are not available in the user interface yet

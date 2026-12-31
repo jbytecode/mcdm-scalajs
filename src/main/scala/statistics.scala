@@ -62,3 +62,18 @@ object Statistics:
     val total = scores.sum
     if total == 0.0 then Array.fill(scores.length)(1.0 / scores.length)
     else scores.map(_ / total)
+
+  // Divides the scores of the criteria by their sum. If the sum is zero, the weights are
+  // shared equally by the criteria that have nonzero deviations.
+  def scoresToWeights(scores: Vec, deviations: Vec): Vec =
+    if scores.sum == 0.0 then scoresToWeights(deviations.map(d => if d == 0.0 then 0.0 else 1.0))
+    else scoresToWeights(scores)
+
+  // Pearson correlation, defined as zero if one of the vectors is constant
+  def correlationZeroIfConstant(a: Vec, b: Vec): Double =
+    if a.forall(_ == a.head) || b.forall(_ == b.head) then 0.0
+    else correlation(a, b)
+
+  // Ranks in ascending order (1 = smallest). Tied values have the mean of their ranks.
+  def averageRanks(x: Vec): Vec =
+    x.map(v => x.count(_ < v) + (x.count(_ == v) + 1) / 2.0)

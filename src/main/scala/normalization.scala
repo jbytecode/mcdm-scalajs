@@ -311,3 +311,50 @@ object Normalization:
         case Direction.Maximize => decmat(i)(j) / groupmax
         case Direction.Minimize => groupmin / decmat(i)(j)
     )
+
+
+
+  /*
+  (x - mean) / sd for each column, where sd is the population standard deviation. The
+  values of a constant column are 0.
+   */
+  def StandardizationNormalization(
+      decmat: Mat,
+      weights: Vec,
+      directions: Array[Direction]
+  ): Mat =
+
+    decmat.transpose
+      .map(col =>
+        if col.forall(_ == col.head) then Matrix.zeros(col.length)
+        else
+          val mu = Statistics.mean(col)
+          val sigma = math.sqrt(Statistics.mean(col.map(x => (x - mu) * (x - mu))))
+          col.map(x => (x - mu) / sigma)
+      )
+      .transpose
+
+
+
+  /*
+  Vector norm normalization with optional satisficing levels. The values of a maximized
+  criterion with a level are min(x / level, 1). The values of a minimized criterion with
+  a level are replaced by max(x / level, 1) before the vector norm normalization. The
+  values of a zero column are 0.
+   */
+  def SatisficingNormalization(levels: Array[Option[Double]]): NormalizationFunction =
+    (decmat, weights, directions) =>
+
+      def vectorNormalize(col: Vec): Vec =
+        val norm = Matrix.norm(col)
+        if norm == 0.0 then Matrix.zeros(col.length) else col.map(_ / norm)
+
+      decmat.transpose.zipWithIndex
+        .map((col, j) =>
+          (directions(j), levels(j)) match
+            case (_, None) => vectorNormalize(col)
+            case (Direction.Maximize, Some(level)) => col.map(x => math.min(x / level, 1.0))
+            case (Direction.Minimize, Some(level)) =>
+              vectorNormalize(col.map(x => math.max(x / level, 1.0)))
+        )
+        .transpose
