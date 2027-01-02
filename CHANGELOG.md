@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the weighting methods SWARA, PIPRECIA-S, SMART, SIWEC, SBWM, RANCOM, OPA, RRW, and RSW
+- Add tests for the new weighting methods
 - Add the FUCOM weighting method
 - Add tests for the FUCOM weighting method
 - Add the LBWA weighting method
