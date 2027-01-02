@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the WINGS weighting method
+- Add tests for WINGS weights, negative influences, scaling, independent criteria, and invalid inputs
 - Add the ROC (Rank Order Centroid) weighting method
 - Add tests for ROC reference weights, tied ranks, reordered ranks, and invalid inputs
 - Add the RAFSI ranking method
