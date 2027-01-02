@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the PROMETHEE ranking method with the U, V, linear, quasi, and level preference functions
+- Add tests for PROMETHEE I relations and PROMETHEE II complete ranking
 - Organize ranking methods and weighting methods into separate `ranking` and `weighting` source and test folders
 - Add the weighting methods SWARA, PIPRECIA-S, SMART, SIWEC, SBWM, RANCOM, OPA, RRW, and RSW
 - Add tests for the new weighting methods
