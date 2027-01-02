@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add Data Envelopment Analysis using the shared optimizer abstraction
+- Add tests for DEA efficiencies and input validation
 - Add an `Optimizer` trait and a Scala.js-compatible `SimplexOptimizer`
 - Add shared linear-program, constraint-direction, and optimizer-result models
 - Add the ELECTRE-Tri B and C sorting methods
