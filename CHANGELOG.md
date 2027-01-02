@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the REGIME ranking method
+- Add tests for REGIME cardinal weights, ties, directions, and invalid inputs
 - Add the WINGS weighting method
 - Add tests for WINGS weights, negative influences, scaling, independent criteria, and invalid inputs
 - Add the ROC (Rank Order Centroid) weighting method
