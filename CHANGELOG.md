@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the ELECTRE-Tri B and C sorting methods
+- Add tests for ELECTRE-Tri limiting profiles, central profiles, and threshold validation
 - Add the AHP weighting and ranking method
 - Add tests for AHP RI, consistency, scores, best alternative, and invalid matrices
 - Add the MACBETH ranking method
