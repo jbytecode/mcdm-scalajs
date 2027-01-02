@@ -2,6 +2,7 @@
 
 ### 0.1.4 (Unreleased)
 
+- Organize ranking methods and weighting methods into separate `ranking` and `weighting` source and test folders
 - Add the weighting methods SWARA, PIPRECIA-S, SMART, SIWEC, SBWM, RANCOM, OPA, RRW, and RSW
 - Add tests for the new weighting methods
 - Add the FUCOM weighting method
