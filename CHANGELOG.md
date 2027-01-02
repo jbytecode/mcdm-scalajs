@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add a MILP branch-and-bound optimizer using `SimplexOptimizer` LP relaxations
+- Add binary and integer variable models and MILP tests
 - Add the SMART ranking method
 - Add tests for SMART grades, price/reliability levels, and invalid bounds
 - Add the general ELECTRE ranking method
