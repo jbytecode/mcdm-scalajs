@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the AHP weighting and ranking method
+- Add tests for AHP RI, consistency, scores, best alternative, and invalid matrices
 - Add the MACBETH ranking method
 - Add tests for MACBETH reference levels, constant criteria, out-of-range values, and invalid levels
 - Add the FLOWSORT ranking and sorting method
