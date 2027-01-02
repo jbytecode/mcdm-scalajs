@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the MARA ranking method
+- Add tests for MARA reference values, SAW consistency, custom normalization, and single directions
 - Add the REGIME ranking method
 - Add tests for REGIME cardinal weights, ties, directions, and invalid inputs
 - Add the WINGS weighting method
