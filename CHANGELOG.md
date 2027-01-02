@@ -2,6 +2,7 @@
 
 ### 0.1.4 (Unreleased)
 
+- Allow test suites to run in parallel
 - Add the ROCOSD weighting method
 - Add tests for constant criteria, equal criteria, and constraint validation
 - Add a MILP branch-and-bound optimizer using `SimplexOptimizer` LP relaxations
