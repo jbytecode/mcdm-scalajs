@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add an `Optimizer` trait and a Scala.js-compatible `SimplexOptimizer`
+- Add shared linear-program, constraint-direction, and optimizer-result models
 - Add the ELECTRE-Tri B and C sorting methods
 - Add tests for ELECTRE-Tri limiting profiles, central profiles, and threshold validation
 - Add the AHP weighting and ranking method
