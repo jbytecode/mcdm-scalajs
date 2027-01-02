@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the RAFSI ranking method
+- Add tests for RAFSI reference values, rank reversal, default bounds, and invalid inputs
 - Add the PROMETHEE ranking method with the U, V, linear, quasi, and level preference functions
 - Add tests for PROMETHEE I relations and PROMETHEE II complete ranking
 - Organize ranking methods and weighting methods into separate `ranking` and `weighting` source and test folders
