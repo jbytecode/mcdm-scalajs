@@ -60,3 +60,44 @@ case class MixedIntegerLinearProgram(
 
 trait MixedIntegerOptimizer:
   def solve(problem: MixedIntegerLinearProgram): OptimizerResult
+
+enum NonlinearConstraintType:
+  case LessEqual
+  case GreaterEqual
+  case Equal
+
+case class NonlinearConstraint(
+    kind: NonlinearConstraintType,
+    rhs: Double,
+    value: Array[Double] => Double
+)
+
+case class NonlinearProblem(
+    objective: Array[Double] => Double,
+    objectiveType: OptimizationType,
+    variableNames: Array[String],
+    lowerBounds: Array[Double],
+    upperBounds: Array[Double],
+    initialPoint: Array[Double],
+    constraints: Array[NonlinearConstraint] = Array.empty,
+    gradient: Option[Array[Double] => Array[Double]] = None
+):
+  require(variableNames.length == lowerBounds.length,
+    "variableNames must match lowerBounds")
+  require(lowerBounds.length == upperBounds.length,
+    "lowerBounds must match upperBounds")
+  require(initialPoint.length == lowerBounds.length,
+    "initialPoint must match bounds")
+  require(
+    lowerBounds.zip(upperBounds).forall((lower,upper) => lower <= upper),
+    "lower bounds must not exceed upper bounds"
+  )
+  require(
+    initialPoint.zip(lowerBounds.zip(upperBounds)).forall {
+      case (value,(lower,upper)) => value >= lower && value <= upper
+    },
+    "initialPoint must be within bounds"
+  )
+
+trait NonlinearOptimizer:
+  def solve(problem: NonlinearProblem): OptimizerResult

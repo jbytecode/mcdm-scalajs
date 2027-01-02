@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add pure-Scala nonlinear optimizer models and a projected-gradient implementation
+- Add nonlinear bounded, equality, and infeasible constraint tests
 - Allow test suites to run in parallel
 - Add the ROCOSD weighting method
 - Add tests for constant criteria, equal criteria, and constraint validation
