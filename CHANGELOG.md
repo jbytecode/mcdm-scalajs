@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the SMART ranking method
+- Add tests for SMART grades, price/reliability levels, and invalid bounds
 - Add the general ELECTRE ranking method
 - Add tests for general ELECTRE C/D scores, best index, and custom normalization
 - Add Data Envelopment Analysis using the shared optimizer abstraction
