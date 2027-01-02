@@ -2,6 +2,10 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the FUCOM weighting method
+- Add tests for the FUCOM weighting method
+- Add the LBWA weighting method
+- Add tests for the LBWA weighting method
 - Add the normalization methods of JMcDM 0.9.0 that were missing in `Normalization`. They can be given to the methods with the `normalization` argument. The default normalizations and the user interface are not changed
   - `ComplementVectorNormNormalization`
   - `LogarithmicNormalization`. It throws an `IllegalArgumentException` if the matrix has values that are not positive
