@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the general ELECTRE ranking method
+- Add tests for general ELECTRE C/D scores, best index, and custom normalization
 - Add Data Envelopment Analysis using the shared optimizer abstraction
 - Add tests for DEA efficiencies and input validation
 - Add an `Optimizer` trait and a Scala.js-compatible `SimplexOptimizer`
