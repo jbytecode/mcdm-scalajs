@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the FLOWSORT ranking and sorting method
+- Add tests for limiting profiles, central profiles, category independence, and invalid profiles
 - Add the ELECTRE I, ELECTRE II, and ELECTRE III ranking methods
 - Add tests for ELECTRE outranking matrices, kernels, rankings, and credibility
 - Add the MAUT ranking method
