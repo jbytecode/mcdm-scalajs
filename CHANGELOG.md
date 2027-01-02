@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the ELECTRE I, ELECTRE II, and ELECTRE III ranking methods
+- Add tests for ELECTRE outranking matrices, kernels, rankings, and credibility
 - Add the MAUT ranking method
 - Add linear, exponential, logarithmic, quadratic, and step utility functions
 - Add tests for MAUT utilities, custom utilities, constant criteria, and invalid inputs
