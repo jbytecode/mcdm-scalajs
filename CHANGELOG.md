@@ -2,6 +2,8 @@
 
 ### 0.1.4 (Unreleased)
 
+- Add the ROCOSD weighting method
+- Add tests for constant criteria, equal criteria, and constraint validation
 - Add a MILP branch-and-bound optimizer using `SimplexOptimizer` LP relaxations
 - Add binary and integer variable models and MILP tests
 - Add the SMART ranking method
